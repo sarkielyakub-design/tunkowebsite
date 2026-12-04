@@ -10,17 +10,14 @@ export interface AdminLoginPayload {
 
 export interface AdminLoginResponse {
   success: boolean;
-  message: string;
-  data: {
-    token: string;
-    token_type: string;
-    admin: Admin;
-  };
+  message?: string;
+  token: string;
+  admin: Admin;
 }
 
 export interface AdminProfileResponse {
   success: boolean;
-  message: string;
+  message?: string;
   data: Admin;
 }
 
@@ -41,11 +38,11 @@ export const login = async (payload: AdminLoginPayload) => {
     payload
   );
 
-  if (!data.success || !data.data?.token || !data.data?.admin) {
+  if (!data.success || !data.token || !data.admin) {
     throw new Error(data.message || "Invalid login response.");
   }
 
-  const { token, admin } = data.data;
+  const { token, admin } = data;
 
   Cookies.set("admin_token", token, {
     expires: 7,
@@ -63,7 +60,7 @@ export const login = async (payload: AdminLoginPayload) => {
 
   return {
     success: data.success,
-    message: data.message,
+    message: data.message || "Login successful",
     token,
     admin,
   };
