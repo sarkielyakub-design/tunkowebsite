@@ -1,10 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { X, ExternalLink, ImageOff, Bug } from "lucide-react";
+import { X } from "lucide-react";
 
 import { Kyc } from "../types/kyc.types";
 import StatusBadge from "./StatusBadge";
+import DocumentPreview from "./DocumentPreview";
 
 interface Props {
   open: boolean;
@@ -12,74 +13,6 @@ interface Props {
   onClose: () => void;
   onApprove: (kyc: Kyc) => void;
   onReject: (kyc: Kyc) => void;
-}
-
-const KYC_STORAGE_BASE_URL = (
-  process.env.NEXT_PUBLIC_STORAGE_URL ||
-  "https://api.tunkomoney.com"
-)
-  .replace(/\/+$/, "")
-  .replace(/\/api$/i, "");
-
-const KYC_IMAGE_DEBUG = true;
-
-export function getKycImageUrl(
-  path?: string | null
-): string | null {
-  if (!path || typeof path !== "string") {
-    return null;
-  }
-
-  const cleanPath = path.trim();
-
-  if (!cleanPath) {
-    return null;
-  }
-
-  // Keep complete URLs returned by the backend.
-  if (/^https?:\/\//i.test(cleanPath)) {
-    return cleanPath;
-  }
-
-  const normalizedPath = cleanPath.replace(/^\/+/, "");
-
-  // Avoid duplicate storage prefixes.
-  const storagePath = normalizedPath.startsWith("storage/")
-    ? normalizedPath
-    : `storage/${normalizedPath}`;
-
-  return `${KYC_STORAGE_BASE_URL}/${storagePath}`;
-}
-
-function debugKycImage(
-  title: string,
-  originalPath: string | null | undefined,
-  generatedUrl: string | null
-) {
-  if (!KYC_IMAGE_DEBUG || typeof window === "undefined") {
-    return;
-  }
-
-  console.groupCollapsed(`[KYC Image Debug] ${title}`);
-  console.log("Original backend path:", originalPath);
-  console.log("Storage base URL:", KYC_STORAGE_BASE_URL);
-  console.log("Generated image URL:", generatedUrl);
-
-  if (generatedUrl) {
-    try {
-      const parsedUrl = new URL(generatedUrl);
-
-      console.log("Image hostname:", parsedUrl.hostname);
-      console.log("Image pathname:", parsedUrl.pathname);
-      console.log("Uses HTTPS:", parsedUrl.protocol === "https:");
-    } catch (error) {
-      console.error("Invalid image URL:", error);
-    }
-  } else {
-    console.warn("No image path was returned by the API.");
-  }
-
-  console.groupEnd();
 }
 
 export default function KycDetailsDrawer({
@@ -213,24 +146,26 @@ export default function KycDetailsDrawer({
           <section>
             <SectionHeading>Uploaded Documents</SectionHeading>
 
-            <p className="mb-4 text-sm text-gray-500">
-              Image URL diagnostics are available in the browser console.
-            </p>
-
             <div className="grid gap-5 sm:grid-cols-2">
               <DocumentImage
                 title="Front of ID"
-                path={kyc.id_front}
+                kycId={kyc.id}
+                type="front"
+                available={Boolean(kyc.id_front)}
               />
 
               <DocumentImage
                 title="Back of ID"
-                path={kyc.id_back}
+                kycId={kyc.id}
+                type="back"
+                available={Boolean(kyc.id_back)}
               />
 
               <DocumentImage
                 title="Selfie"
-                path={kyc.selfie}
+                kycId={kyc.id}
+                type="selfie"
+                available={Boolean(kyc.selfie)}
               />
             </div>
           </section>
@@ -339,148 +274,11 @@ function Info({
   );
 }
 
-function DocumentImage({
-  title,
-  path,
-}: {
+function DocumentImage(props: {
   title: string;
-  path?: string | null;
+  kycId: number;
+  type: "front" | "back" | "selfie";
+  available: boolean;
 }) {
-  const imageUrl = getKycImageUrl(path);
-  const [failed, setFailed] = useState(false);
-  const [attempt, setAttempt] = useState(0);
-
-  debugKycImage(title, path, imageUrl);
-
-  const retryImage = () => {
-    console.info(`[KYC Image Debug] Retrying ${title}`, {
-      originalPath: path,
-      imageUrl,
-      nextAttempt: attempt + 1,
-    });
-
-    setFailed(false);
-    setAttempt((current) => current + 1);
-  };
-
-  if (!imageUrl) {
-    return (
-      <div className="overflow-hidden rounded-xl border bg-gray-50">
-        <div className="border-b bg-white px-4 py-3">
-          <h4 className="font-medium text-gray-900">{title}</h4>
-        </div>
-
-        <div className="flex min-h-48 flex-col items-center justify-center gap-2 p-6 text-center text-gray-400">
-          <ImageOff size={30} />
-          <p className="text-sm">No document path returned by the API.</p>
-
-          {KYC_IMAGE_DEBUG && (
-            <pre className="max-w-full whitespace-pre-wrap break-all text-xs">
-              {JSON.stringify({ title, path }, null, 2)}
-            </pre>
-          )}
-        </div>
-      </div>
-    );
-  }
-
-  return (
-    <div className="overflow-hidden rounded-xl border bg-gray-50">
-      <div className="flex items-center justify-between gap-3 border-b bg-white px-4 py-3">
-        <h4 className="font-medium text-gray-900">{title}</h4>
-
-        <a
-          href={imageUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label={`Open ${title} in a new tab`}
-          className="inline-flex items-center gap-1 text-sm font-medium text-blue-600 hover:text-blue-800"
-        >
-          Open <ExternalLink size={14} />
-        </a>
-      </div>
-
-      {failed ? (
-        <div className="flex min-h-48 flex-col items-center justify-center gap-3 p-6 text-center text-red-500">
-          <ImageOff size={30} />
-
-          <p className="text-sm font-medium">Unable to load image</p>
-
-          <p className="text-xs text-gray-600">
-            Inspect the browser console and Network tab for the URL and HTTP status.
-          </p>
-
-          <button
-            type="button"
-            onClick={retryImage}
-            className="rounded-lg border bg-white px-3 py-2 text-sm text-gray-700 hover:bg-gray-100"
-          >
-            Retry
-          </button>
-
-          {KYC_IMAGE_DEBUG && (
-            <div className="w-full rounded-lg border bg-white p-3 text-left">
-              <p className="mb-1 text-xs font-semibold text-gray-700">
-                Debug information
-              </p>
-
-              <p className="break-all text-xs text-gray-600">
-                Original path: {path}
-              </p>
-
-              <p className="mt-1 break-all text-xs text-gray-600">
-                Image URL: {imageUrl}
-              </p>
-
-              <p className="mt-1 text-xs text-gray-600">
-                Retry count: {attempt}
-              </p>
-
-              <button
-                type="button"
-                onClick={() => {
-                  console.log(`[KYC Image Debug] ${title}`, {
-                    originalPath: path,
-                    generatedUrl: imageUrl,
-                    storageBaseUrl: KYC_STORAGE_BASE_URL,
-                    retryCount: attempt,
-                  });
-                }}
-                className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-blue-600 hover:underline"
-              >
-                <Bug size={13} />
-                Log details
-              </button>
-            </div>
-          )}
-        </div>
-      ) : (
-        <img
-          key={`${imageUrl}-${attempt}`}
-          src={imageUrl}
-          alt={title}
-          loading="lazy"
-          onLoad={(event) => {
-            console.info(`[KYC Image Debug] ${title} loaded`, {
-              url: imageUrl,
-              naturalWidth: event.currentTarget.naturalWidth,
-              naturalHeight: event.currentTarget.naturalHeight,
-            });
-          }}
-          onError={(event) => {
-            console.error(`[KYC Image Debug] ${title} failed`, {
-              originalPath: path,
-              generatedUrl: imageUrl,
-              storageBaseUrl: KYC_STORAGE_BASE_URL,
-              currentSrc: event.currentTarget.currentSrc,
-              attempt,
-            });
-
-            setFailed(true);
-          }}
-          className="max-h-[420px] min-h-48 w-full object-contain p-3"
-        />
-      )}
-    </div>
-  );
+  return <DocumentPreview {...props} />;
 }
