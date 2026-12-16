@@ -8,9 +8,7 @@ interface Props {
 }
 
 export default function ReceiptQRCode({ receipt }: Props) {
-  const verifyUrl =
-    receipt.qr_code ??
-    `${process.env.NEXT_PUBLIC_APP_URL}/receipt/${receipt.reference}`;
+  const verifyUrl = `${process.env.NEXT_PUBLIC_APP_URL}/receipt/${encodeURIComponent(receipt.reference)}`;
 
   return (
     <div className="px-6 pb-8">

@@ -1,28 +1,21 @@
+export interface ReceiptParty {
+  name: string | null;
+  phone: string | null;
+  email?: string | null;
+  wallet_number?: string | null;
+}
+
 export interface Receipt {
-  id: number;
+  transaction_id: number;
   reference: string;
-
-  amount: number;
-  fee: number;
-  total: number;
-  currency: string;
-
-  sender_first_name: string;
-  sender_last_name: string;
-  sender_phone: string;
-
-  receiver_first_name: string;
-  receiver_last_name: string;
-  receiver_phone: string;
-
-  destination_country: string;
-  destination_city: string;
-
-  payment_method: string;
-
+  amount: number | string | null;
+  fee: number | string | null;
+  total: number | string | null;
+  currency: string | null;
+  sender: ReceiptParty | null;
+  recipient: ReceiptParty | null;
+  destination_office: { name?: string | null; country?: string | null; city?: string | null } | null;
+  payment_method: string | null;
   status: string;
-
-  created_at: string;
-
-  qr_code?: string;
+  created_at: string | null;
 }
