@@ -6,20 +6,22 @@ import { CheckCircle2 } from "lucide-react";
 
 interface RegisterSuccessProps {
   userName: string;
+  verificationRequired: boolean;
 }
 
 export default function RegisterSuccess({
   userName,
+  verificationRequired,
 }: RegisterSuccessProps) {
   const router = useRouter();
 
   useEffect(() => {
     const timer = setTimeout(() => {
-      router.replace("/verify-otp");
+      router.replace(verificationRequired ? "/verify-otp" : "/dashboard");
     }, 3000);
 
     return () => clearTimeout(timer);
-  }, [router]);
+  }, [router, verificationRequired]);
 
   return (
     <div className="flex min-h-[600px] items-center justify-center">
@@ -46,8 +48,7 @@ export default function RegisterSuccess({
         <p className="mt-6 text-sm leading-7 text-slate-500">
           Your account has been created successfully.
           <br />
-          We're preparing your wallet and sending a verification code
-          to your email or phone.
+          {verificationRequired ? "Phone verification is required to continue." : "Your wallet is ready."}
         </p>
 
         <div className="mt-10">
@@ -59,7 +60,7 @@ export default function RegisterSuccess({
           </div>
 
           <p className="mt-4 text-sm text-slate-500">
-            Redirecting to OTP Verification...
+            {verificationRequired ? "Opening phone verification..." : "Opening your dashboard..."}
           </p>
 
         </div>

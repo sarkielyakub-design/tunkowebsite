@@ -61,14 +61,9 @@ export default function LoginForm() {
 
  const onSubmit = async (data: LoginFormValues) => {
 
-    console.log("========== LOGIN START ==========");
-    console.log("Form Data:", data);
-
     try {
 
         setLoading(true);
-
-        console.log("Calling login API...");
 
         const response = await login({
             login: data.login,
@@ -76,31 +71,17 @@ export default function LoginForm() {
             device_name: "Tunko Web",
         });
 
-        console.log("API Response:", response);
-
         Cookies.set("token", response.token, {
             expires: data.remember ? 30 : 1,
             secure: process.env.NODE_ENV === "production",
             sameSite: "strict",
         });
 
-        console.log("Token Saved");
-
         toast.success(response.message);
 
-        console.log("Redirecting to Dashboard...");
-
-        router.push("/dashboard");
+        router.replace(response.phone_verification?.required && !response.phone_verification.sms_verified ? "/verify-otp" : "/dashboard");
 
     } catch (error: any) {
-
-        console.error("LOGIN ERROR");
-        console.error(error);
-
-        if (error.response) {
-            console.error("Status:", error.response.status);
-            console.error("Response:", error.response.data);
-        }
 
         toast.error(
             error?.response?.data?.message ??
@@ -109,8 +90,6 @@ export default function LoginForm() {
         );
 
     } finally {
-
-        console.log("========== LOGIN END ==========");
 
         setLoading(false);
     }

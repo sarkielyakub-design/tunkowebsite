@@ -48,6 +48,7 @@ export default function RegisterForm() {
 
   const [success, setSuccess] = useState(false);
 
+  const [verificationRequired, setVerificationRequired] = useState(false);
   const [registeredUser, setRegisteredUser] =
     useState("");
 
@@ -109,8 +110,11 @@ export default function RegisterForm() {
       }
     );
 
+    const required = response.phone_verification?.required === true && !response.phone_verification.sms_verified;
+    setVerificationRequired(required);
+    if (response.otp_sent) sessionStorage.setItem('tunko_phone_otp_sent', '1');
     setRegisteredUser(
-      response.user.full_name
+      response.user.full_name || [response.user.first_name, response.user.last_name].filter(Boolean).join(" ")
     );
 
     toast.success(
@@ -136,6 +140,7 @@ export default function RegisterForm() {
     return (
       <RegisterSuccess
         userName={registeredUser}
+        verificationRequired={verificationRequired}
       />
     );
   }
