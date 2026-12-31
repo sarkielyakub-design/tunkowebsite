@@ -30,6 +30,7 @@ export interface DashboardResponse {
       };
 
       wallet: {
+        balances_by_currency?: { currency: string; balance: string }[];
         total_balance: number;
       };
 

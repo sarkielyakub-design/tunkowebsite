@@ -52,7 +52,7 @@ class TransactionService {
       "/admin/transactions/statistics"
     );
 
-    return data;
+    return data.data;
   }
 
   /**

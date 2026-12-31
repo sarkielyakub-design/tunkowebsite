@@ -38,6 +38,7 @@ export interface WalletSummary {
   inactive_wallets: number;
   frozen_wallets: number;
   total_balance: number;
+  balances_by_currency?: { currency: string; balance: string }[];
 }
 
 export interface WalletPagination {
