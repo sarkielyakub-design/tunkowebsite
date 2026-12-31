@@ -1,6 +1,8 @@
 "use client";
 
 import { X } from "lucide-react";
+import { useState } from "react";
+import AdminReceipt from "./AdminReceipt";
 
 import type { Transaction } from "../types/transaction";
 
@@ -15,6 +17,7 @@ export default function TransactionDetailsDrawer({
   transaction,
   onClose,
 }: TransactionDetailsDrawerProps) {
+  const [showReceipt, setShowReceipt] = useState(false);
   if (!open || !transaction) return null;
 
   const formatCurrency = (
@@ -38,6 +41,7 @@ export default function TransactionDetailsDrawer({
     cancelled: "bg-gray-100 text-gray-700",
   };  return (
     <>
+      {showReceipt && <AdminReceipt key={transaction.id} transactionId={transaction.id} onClose={() => setShowReceipt(false)} />}
       {/* Backdrop */}
       <div
         className="fixed inset-0 z-40 bg-black/40"
@@ -390,6 +394,7 @@ export default function TransactionDetailsDrawer({
             Close
           </button>
 
+          <button type="button" className="rounded-lg border px-5 py-2 hover:bg-muted" onClick={() => setShowReceipt(true)}>View receipt</button>
           {transaction.can_update_status && (
             <button
               type="button"

@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { me } from "@/src/api/auth";
 import { useRouter } from "next/navigation";
 
 import { Loader2 } from "lucide-react";
@@ -19,6 +20,29 @@ export default function VerifyOtpPage() {
   const [loading, setLoading] = useState(false);
   const [resending, setResending] = useState(false);
 
+  const started = useRef(false);
+  useEffect(() => {
+    if (started.current) return;
+    started.current = true;
+    async function checkPolicy() {
+      try {
+        const response = await me();
+        if (response.phone_verification && (!response.phone_verification.required || response.phone_verification.sms_verified)) {
+          sessionStorage.removeItem("tunko_phone_otp_sent");
+          router.replace("/dashboard");
+          return;
+        }
+        if (response.phone_verification?.required && !sessionStorage.getItem("tunko_phone_otp_sent")) {
+          await resendOtp();
+          sessionStorage.setItem("tunko_phone_otp_sent", "1");
+        }
+      } catch {
+        toast.error("Unable to send a verification code. Please try again.");
+      }
+    }
+    void checkPolicy();
+  }, [router]);
+
   async function handleVerify() {
     if (otp.length !== 6) {
       toast.error("Please enter the 6-digit OTP.");
@@ -34,7 +58,8 @@ export default function VerifyOtpPage() {
         response.message ?? "OTP verified successfully."
       );
 
-      router.push("/dashboard");
+      sessionStorage.removeItem("tunko_phone_otp_sent");
+      router.replace("/dashboard");
     } catch (error: any) {
       toast.error(
         error?.response?.data?.message ??
@@ -74,8 +99,7 @@ export default function VerifyOtpPage() {
             </h1>
 
             <p className="mt-2 text-slate-500">
-              Enter the 6-digit verification code sent to your
-              email.
+              Enter the 6-digit verification code sent to your phone.
             </p>
           </div>
 

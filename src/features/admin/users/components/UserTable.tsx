@@ -1,5 +1,6 @@
 "use client";
 
+import { phoneStatusLabel } from "../utils/phoneStatus";
 import {
   Eye,
   MoreVertical,
@@ -61,6 +62,7 @@ export default function UserTable({
                 Wallet
               </th>
 
+              <th className="px-6 py-4 text-left">Phone verification</th>
               <th className="px-6 py-4 text-left">
                 KYC
               </th>
@@ -136,6 +138,10 @@ export default function UserTable({
 
                 </td>
 
+                <td className="px-6 py-4 text-sm">
+                  {phoneStatusLabel(user.phone_verification?.status)}
+                  <div className="text-xs text-slate-500">Registration verification {user.phone_verification?.required ? "required" : "optional"}</div>
+                </td>
                 <td className="px-6 py-4">
 
                   <span

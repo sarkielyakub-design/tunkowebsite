@@ -19,7 +19,16 @@ export interface RegisterRequest {
   device_name?: string;
 }
 
+export interface PhoneVerification {
+  required: boolean;
+  sms_verified: boolean;
+  automatically_accepted: boolean;
+  status: 'sms_verified' | 'automatically_accepted' | 'pending' | 'required';
+}
+
 export interface AuthResponse {
+  phone_verification?: PhoneVerification;
+  otp_sent?: boolean;
   success: boolean;
   message: string;
   token: string;

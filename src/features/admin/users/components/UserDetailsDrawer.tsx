@@ -1,5 +1,6 @@
 "use client";
 
+import { phoneStatusLabel } from "../utils/phoneStatus";
 import {
   X,
   Mail,
@@ -107,6 +108,7 @@ export default function UserDetailsDrawer({
               ).toLocaleString()}`}
             />
 
+            <InfoRow icon={<ShieldCheck size={18} />} label="Phone verification" value={phoneStatusLabel(user.phone_verification?.status)} />
             <InfoRow
               icon={<ShieldCheck size={18} />}
               label="KYC"

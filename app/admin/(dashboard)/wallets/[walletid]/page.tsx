@@ -1,15 +1,10 @@
 import WalletDetailsPage from "@/src/features/admin/wallets/pages/WalletDetailsPage";
 
-interface Props {
-  params: {
-    walletId: string;
-  };
-}
-
-export default function Page({ params }: Props) {
-  return (
-    <WalletDetailsPage
-      walletId={params.walletId}
-    />
-  );
+export default async function Page({
+  params,
+}: {
+  params: Promise<{ walletid: string }>;
+}) {
+  const { walletid } = await params;
+  return <WalletDetailsPage walletId={walletid} />;
 }

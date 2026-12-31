@@ -1,7 +1,7 @@
 "use client";
 
 import { ReactNode, useEffect } from "react";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import Cookies from "js-cookie";
 
 import { me } from "@/src/api/auth";
@@ -13,6 +13,7 @@ export default function AuthProvider({
   children: ReactNode;
 }) {
   const pathname = usePathname();
+  const router = useRouter();
 
   const user = useAuthStore((state) => state.user);
   const setUser = useAuthStore((state) => state.setUser);
@@ -23,6 +24,7 @@ export default function AuthProvider({
       "/login",
       "/register",
       "/forgot-password",
+      "/verify-otp",
     ];
 
     if (publicRoutes.includes(pathname)) return;
@@ -39,6 +41,7 @@ export default function AuthProvider({
 
         if (response.success) {
           setUser(response.user);
+          if (response.phone_verification?.required && !response.phone_verification.sms_verified) router.replace("/verify-otp");
         }
       } catch {
         Cookies.remove("token");
@@ -46,7 +49,7 @@ export default function AuthProvider({
     };
 
     loadUser();
-  }, [pathname, user, setUser]);
+  }, [pathname, user, setUser, router]);
 
   return <>{children}</>;
 }
