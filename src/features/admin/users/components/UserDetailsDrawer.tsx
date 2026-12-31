@@ -103,9 +103,9 @@ export default function UserDetailsDrawer({
             <InfoRow
               icon={<Wallet size={18} />}
               label="Wallet"
-              value={`₦${Number(
-                user.wallet?.balance ?? 0
-              ).toLocaleString()}`}
+              value={user.wallet?.currency && user.wallet.balance != null
+                ? user.wallet.currency + " " + Number(user.wallet.balance).toLocaleString()
+                : "Unavailable"}
             />
 
             <InfoRow icon={<ShieldCheck size={18} />} label="Phone verification" value={phoneStatusLabel(user.phone_verification?.status)} />
