@@ -37,9 +37,7 @@ export default function DashboardPage() {
     },
     {
       title: "Wallet Balance",
-      value: `₦${Number(
-        stats?.wallet.total_balance ?? 0
-      ).toLocaleString()}`,
+      value: stats?.wallet.balances_by_currency?.map(b => `${b.currency} ${b.balance}`).join(" · ") || "Unavailable",
       icon: Wallet,
       color: "bg-green-500",
     },
@@ -205,7 +203,7 @@ export default function DashboardPage() {
             </td>
 
             <td className="px-6 py-4 font-semibold">
-              ₦{Number(transaction.amount).toLocaleString()}
+              {transaction.currency || "Currency unavailable"} {transaction.amount ?? "—"}
             </td>
 
             <td className="px-6 py-4">
