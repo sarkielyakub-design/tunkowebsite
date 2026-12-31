@@ -74,9 +74,8 @@ export default function ReceiptCard({ reference }: Props) {
 
       <ReceiptQRCode receipt={receipt} />
 
-      
-     
+
+
     </div>
   );
 }
-
