@@ -131,10 +131,9 @@ export default function UserTable({
 
                 <td className="px-6 py-4 font-semibold">
 
-                  ₦
-                  {Number(
-                    user.wallet?.balance ?? 0
-                  ).toLocaleString()}
+                  {user.wallet?.currency && user.wallet.balance != null
+                    ? user.wallet.currency + " " + Number(user.wallet.balance).toLocaleString()
+                    : "Unavailable"}
 
                 </td>
 
