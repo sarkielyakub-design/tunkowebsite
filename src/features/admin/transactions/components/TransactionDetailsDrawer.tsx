@@ -20,15 +20,10 @@ export default function TransactionDetailsDrawer({
   const [showReceipt, setShowReceipt] = useState(false);
   if (!open || !transaction) return null;
 
-  const formatCurrency = (
-    amount: number,
-    currency = "NGN"
-  ) =>
-    new Intl.NumberFormat("en-NG", {
-      style: "currency",
-      currency,
-    }).format(amount);
-
+  const formatCurrency = (amount: number, currency?: string | null) => {
+    if (!currency || !/^[A-Z]{3}$/.test(currency)) return "Currency unavailable";
+    return new Intl.NumberFormat("en", { style: "currency", currency }).format(amount);
+  };
   const formatDate = (date: string) =>
     new Date(date).toLocaleString();
 

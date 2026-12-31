@@ -16,6 +16,7 @@ interface Props {
     pending_transactions: number;
     failed_transactions: number;
     total_volume: number;
+    volumes_by_currency?: { currency: string; volume: string }[];
     today_transactions: number;
   };
 }
@@ -90,15 +91,8 @@ function formatCount(value: unknown): string {
 }
 
 function formatVolume(value: unknown): string {
-  const amount = safeNumber(value);
-
-  return new Intl.NumberFormat("en-NG", {
-    style: "currency",
-    currency: "NGN",
-    maximumFractionDigits: 2,
-  }).format(amount);
+  return value == null ? "See currency breakdown" : String(value) + " (see currency breakdown)";
 }
-
 export default function TransactionStats({
   summary,
 }: Props) {
@@ -113,7 +107,7 @@ export default function TransactionStats({
           ];
 
         const formattedValue = card.money
-          ? formatVolume(value)
+          ? summary.volumes_by_currency?.map(v => v.currency + " " + v.volume).join(" · ") || "Currency unavailable"
           : formatCount(value);
 
         return (

@@ -18,7 +18,7 @@ import { useI18n } from "@/src/i18n/I18nProvider";
 import WeeklyTransactionsChart from "./WeeklyTransactionsChart";
 
 export default function DashboardPage() {
-  const { data, isLoading, refetch } = useDashboard();
+  const { data, isLoading, isError, refetch } = useDashboard();
   const { t, locale } = useI18n();
 
   const stats = data?.data.statistics;
@@ -27,7 +27,7 @@ export default function DashboardPage() {
 
   const cards = [
     { title: "Users", value: stats?.users.total ?? 0, icon: Users, color: "bg-blue-500" },
-    { title: "Wallet Balance", value: Number(stats?.wallet.total_balance ?? 0).toLocaleString(locale), icon: Wallet, color: "bg-green-500" },
+    { title: "Wallet Balance", value: stats?.wallet.balances_by_currency?.map(b => b.currency + " " + b.balance).join(" · ") || "Unavailable", icon: Wallet, color: "bg-green-500" },
     { title: "Transactions", value: stats?.transactions.total ?? 0, icon: CreditCard, color: "bg-purple-500" },
     { title: "Transfers", value: stats?.transfers.total ?? 0, icon: ArrowRightLeft, color: "bg-orange-500" },
     { title: "Airtime", value: stats?.airtime.total ?? 0, icon: Smartphone, color: "bg-pink-500" },
@@ -43,6 +43,7 @@ export default function DashboardPage() {
 
   return (
     <div className="space-y-8">
+      {isError && <p role="alert">Dashboard data unavailable. <button onClick={() => refetch()} className="underline">Retry</button></p>}
       <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
         <div>
           <h1 className="text-3xl font-bold text-slate-900">{t("Dashboard")}</h1>
@@ -72,7 +73,7 @@ export default function DashboardPage() {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm text-slate-500">{t(card.title)}</p>
-                <h2 className="mt-3 text-3xl font-bold">{isLoading ? "..." : card.value}</h2>
+                <h2 className="mt-3 text-3xl font-bold">{isLoading ? "..." : isError ? "—" : card.value}</h2>
               </div>
               <div className={`${card.color} rounded-2xl p-4 text-white`}>
                 <card.icon className="h-7 w-7" />
@@ -109,7 +110,7 @@ export default function DashboardPage() {
                 <tr key={transaction.id ?? transaction.reference} className="border-t hover:bg-slate-50">
                   <td className="px-6 py-4">#{transaction.id ?? "—"}</td>
                   <td className="px-6 py-4 capitalize">{transaction.type ?? "—"}</td>
-                  <td className="px-6 py-4 font-semibold">{Number(transaction.amount ?? 0).toLocaleString(locale)}</td>
+                  <td className="px-6 py-4 font-semibold">{transaction.currency || "Currency unavailable"} {transaction.amount ?? "—"}</td>
                   <td className="px-6 py-4">
                     <span className={`rounded-full px-3 py-1 text-xs font-semibold ${statusClass(transaction.status)}`}>
                       {t(transaction.status ? transaction.status.charAt(0).toUpperCase() + transaction.status.slice(1) : "Pending")}

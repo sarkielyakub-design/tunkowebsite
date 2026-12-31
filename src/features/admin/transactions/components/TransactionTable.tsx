@@ -49,46 +49,12 @@ interface Props {
  * Formats transaction amounts safely.
  * Missing currency defaults to NGN for display only.
  */
-function formatCurrency(
-  amount: number | string | null | undefined,
-  currency?: string | null
-): string {
-  const normalizedCurrency =
-    typeof currency === "string" && currency.trim()
-      ? currency.trim().toUpperCase()
-      : "NGN";
-
-  const parsedAmount =
-    amount === null ||
-    amount === undefined ||
-    amount === ""
-      ? 0
-      : Number(amount);
-
-  const safeAmount = Number.isFinite(parsedAmount)
-    ? parsedAmount
-    : 0;
-
-  try {
-    return new Intl.NumberFormat("en-NG", {
-      style: "currency",
-      currency: normalizedCurrency,
-    }).format(safeAmount);
-  } catch (error) {
-    console.error("[TransactionTable] Currency formatting failed", {
-      currency,
-      normalizedCurrency,
-      amount,
-      error,
-    });
-
-    return new Intl.NumberFormat("en-NG", {
-      style: "currency",
-      currency: "NGN",
-    }).format(safeAmount);
-  }
+function formatCurrency(amount: number | string | null | undefined, currency?: string | null): string {
+  if (amount == null || amount === "" || !currency || !/^[A-Z]{3}$/.test(currency)) return "Currency unavailable";
+  const value = Number(amount);
+  if (!Number.isFinite(value)) return "Unavailable";
+  return new Intl.NumberFormat("en", { style: "currency", currency }).format(value);
 }
-
 function formatDate(value?: string | null): string {
   if (!value) return "-";
 
@@ -193,7 +159,7 @@ function buildColumns(
       header: "Type",
       cell: ({ row }) => (
         <span className="capitalize">
-          {displayValue(row.original.type)}
+          {displayValue(row.original.type)} {row.original.direction ? "· " + row.original.direction : ""}
         </span>
       ),
     },

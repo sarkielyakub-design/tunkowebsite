@@ -52,6 +52,7 @@ export interface Transaction {
   user: TransactionUser;
 
   type: string;
+  direction?: "debit" | "credit" | null;
   status: string;
 
   payment_gateway?: string;

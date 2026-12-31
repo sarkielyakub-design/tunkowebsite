@@ -55,7 +55,7 @@ export default function WalletStats({
         </p>
 
         <h2 className="mt-3 text-3xl font-bold">
-          ₦{Number(summary.total_balance).toLocaleString()}
+          {summary.balances_by_currency?.map(b => b.currency + " " + b.balance).join(" · ") || "Unavailable"}
         </h2>
 
       </div>
